@@ -2,6 +2,9 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import { authenticate } from "./helpers/auth";
 import { users } from "./helpers/utils";
+import { UserStore } from "../utils/userStore";
+import { notification } from "../utils/utils";
+
 
 export default function Home() {
   const [user, setUser] = useState("");
@@ -32,6 +35,29 @@ export default function Home() {
       alert("User or password incorrect");
     }
   };
+
+    const store = new UserStore();
+    store.list();
+    store.findByName("prueba");
+    store.create({ name: "nuevo", age: 30 });
+    store.update(1, { age: 35 });
+    store.remove(2);
+
+    notification("Operación exitosa", "success", 2000);
+  
+
+  const handleClickError = () => {
+    notification("Ha ocurrido un error", "error", 10000);
+  }
+
+  const [loader, setLoader] = useState(false);
+  const handlerClick = () => {
+    setLoader(true);
+
+    setTimeout(() => {
+      setLoader(false);
+    }, 3000);
+  }
 
   return (
     <div className="min-h-screen flex justify-center items-center bg-gray-100">
