@@ -1,95 +1,94 @@
 import { useRouter } from "next/router";
-import { useState } from "react";
-import { authenticate } from "./helpers/auth";
-import { users } from "./helpers/utils";
+import { useState, useEffect } from "react";
 import { UserStore } from "../utils/userStore";
 import { notification } from "../utils/utils";
-
+import { authenticate } from "./helpers/auth";
 
 export default function Home() {
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
-
-  const handleChangeUser = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUser(e.target.value);
-  };
-  const handleChangePass = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPass(e.target.value);
-  };
-
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const router = useRouter();
 
-  const handleClick = () => {
-    if (user === "" || pass === "") {
-      alert("You must enter user and password");
+  const handleLogin = () => {
+    if (!username || !password) {
+      notification("Por favor ingresa usuario y contraseña", "error", 2000);
       return;
     }
-    
-    const isAuthenticated = authenticate(user, pass);
+
+    const isAuthenticated = authenticate(username, password);
 
     if (isAuthenticated) {
+      notification("¡Bienvenido!", "success", 2000);
       router.push("/dashboard");
     } else {
-      setPass(""); 
-      setUser(""); 
-      alert("User or password incorrect");
+      setUsername("");
+      setPassword("");
+      notification("Usuario o contraseña incorrectos", "error", 2000);
     }
   };
 
+  useEffect(() => {
     const store = new UserStore();
     store.list();
-    store.findByName("prueba");
-    store.create({ name: "nuevo", age: 30 });
+    store.findByName("testUser");
+    store.create({ id: 4, name: "nuevoUsuario", age: 28 });
     store.update(1, { age: 35 });
     store.remove(2);
-
-    notification("Operación exitosa", "success", 2000);
-  
-
-  const handleClickError = () => {
-    notification("Ha ocurrido un error", "error", 10000);
-  }
-
-  const [loader, setLoader] = useState(false);
-  const handlerClick = () => {
-    setLoader(true);
-
-    setTimeout(() => {
-      setLoader(false);
-    }, 3000);
-  }
+  }, []);
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm">
-        <h1 className="text-2xl font-semibold text-center text-gray-700 mb-6">
-          Bienvenido
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
+      <div className="w-full max-w-md bg-gray-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-700 p-8">
+        <h1 className="text-3xl font-extrabold text-center text-green-400 mb-6 tracking-wide">
+          Login
         </h1>
+        <div className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Usuario
+            </label>
+            <input
+              onChange={(e) => setUsername(e.target.value)}
+              type="text"
+              value={username}
+              placeholder="username"
+              className="w-full px-4 py-3 rounded-lg border border-gray-600 bg-gray-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:outline-none"
+            />
+          </div>
 
-        <label className="block text-sm text-gray-600 mb-2">Enter your username:</label>
-        <input
-          onChange={handleChangeUser}
-          type="text"
-          value={user}  
-          className="w-full p-3 mb-4 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="password"
+              className="w-full px-4 py-3 rounded-lg border border-gray-600 bg-gray-800 text-white placeholder-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:outline-none"
+            />
+          </div>
 
-        <label className="block text-sm text-gray-600 mb-2">Enter your password:</label>
-        <input
-          type="password"
-          value={pass}  
-          onChange={handleChangePass} 
-          className="w-full p-3 mb-6 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+          <button
+            onClick={handleLogin}
+            className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg shadow-lg hover:bg-green-700 hover:shadow-xl transition-all"
+          >
+            Login
+          </button>
+        </div>
 
-        <button
-          onClick={handleClick}
-          className="w-full py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition duration-200"
-        >
-          Ingresar
-        </button>
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-500">
+            ¿Nuevo aquí?{" "}
+            <a
+              href="#"
+              className="text-green-500 font-semibold hover:underline"
+            >
+              Crear cuenta
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );
 }
-
